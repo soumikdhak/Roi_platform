@@ -5,7 +5,11 @@ export const generateUserCode = async ():Promise<string> => {
 
     if(!latestUser) return "0001"
 
-    const code:string = "000"+String(Number(latestUser.userCode)+1);
+    let lastCode = Number(latestUser.userCode);
+
+    let newCode = ++lastCode;
+
+    const code:string = String(newCode).padStart(4, "0")
 
     return code;
 } 

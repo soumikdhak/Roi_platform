@@ -1,4 +1,4 @@
-import { registerUser, loginUser, logout, refreshAccessToken, fetchDirectReferral, fetchReferralTree, dashBoardApiofLoggedinUser, chartApiofLoggedInUser } from "../controllers/user.controller.js"; 
+import { registerUser, loginUser, logout, refreshAccessToken, fetchDirectReferral, fetchReferralTree, dashBoardApiofLoggedinUser, chartApiofLoggedInUser, emailForResetPassword, resetPassword } from "../controllers/user.controller.js"; 
 import { Router } from "express";
 import { verifyJWT } from "../middlewares/auth.middleware.js";
 
@@ -49,5 +49,7 @@ router.route("/fetchDirectReferral").get(verifyJWT,fetchDirectReferral);
 router.route("/fetchReferralTree").get(verifyJWT,fetchReferralTree);
 router.route("/dashboard").get(verifyJWT,dashBoardApiofLoggedinUser);
 router.route("/chartData").get(verifyJWT,chartApiofLoggedInUser);
+router.route("/sendMail").post(emailForResetPassword);
+router.route("/resetPassword/:email").post(resetPassword);
 
 export default router;

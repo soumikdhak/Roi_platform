@@ -5,7 +5,11 @@ export const generateRoiCode = async ():Promise<string> => {
 
     if(!latestROI) return "0001"
 
-    const code:string = "000"+String(Number(latestROI.roiCode)+1);
+    let lastCode = Number(latestROI.roiCode);
+
+    let newCode = ++lastCode;
+
+    const code:string = String(newCode).padStart(4, "0")
 
     return code;
 }; 

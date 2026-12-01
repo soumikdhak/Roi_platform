@@ -238,6 +238,12 @@ const rliData = async (toUser:string,date:string) => {
     return rlis;
 }
 
+const setPassword = async (email:string, password:string) => {
+  const user = await User.findOneAndUpdate({email}, {$set:{password}}, {new:true});
+
+  return user;
+}
+
 const userRepository = {
   findUser,
   createUser,
@@ -249,7 +255,8 @@ const userRepository = {
   dashBoardApi,
   extractUserCodefromReferrelCode,
   roiData,
-  rliData
+  rliData,
+  setPassword
 };
 
 export default userRepository;

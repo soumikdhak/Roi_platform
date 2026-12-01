@@ -134,6 +134,17 @@ const chartDataofLoggedInUser = async (userCode: string) => {
     return chartdata;
 };
 
+const matchPassword = (newPassword:string, confirmedPassword:string) => {
+    if(newPassword === confirmedPassword) throw new ApiError(400,"Password not Matched");
+}
+
+const setPassword = async(email:string, password:string ) => {
+    const user =await userRepository.setPassword(email,password);
+
+    if(!user) throw new ApiError(500,"Internal server error");
+
+}
+
 const userService = {
     userExists,
     findUserwithEmailOrUsercode,
@@ -146,7 +157,9 @@ const userService = {
     extractUserCodefromReferrelCode,
     validateField,
     validateUserRefreshToken,
-    chartDataofLoggedInUser
+    chartDataofLoggedInUser,
+    matchPassword,
+    setPassword
 }
 
 export default userService;

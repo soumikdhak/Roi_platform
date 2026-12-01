@@ -8,9 +8,9 @@ import { status } from "../constants/accountStatus.js";
 import type { IUserPayload } from "../interfaces/IUserPayload.interface.js";
 import { ApiResponce } from "../utils/ApiResponce.js";
 import { generateAccessToken, generateRefreshToken } from "../utils/generateAccess&RefreshToken.js";
-import { User } from "../models/user.model.js";
 import jwt from 'jsonwebtoken';
 import type { IRefreshtoken } from "../interfaces/refreshToken.interface.js";
+import forgotPasswordEmail from "../utils/server.js";
 
 const REFRESH_TOKEN_SECRET = process.env.REFRESH_TOKEN_SECRET;
 
@@ -224,7 +224,7 @@ const dashBoardApiofLoggedinUser = asyncHandler(async(req:Request,res:Response)=
     .json(new ApiResponce(200,user,"Fetch User's dashboard data"));
 });
 
-const chartApiofLoggedInUser = async (req:Request,res:Response)=> {
+const chartApiofLoggedInUser =asyncHandler( async (req:Request,res:Response)=> {
     const userCode = req.user?.userCode;
 
     if (!userCode) {
@@ -236,7 +236,41 @@ const chartApiofLoggedInUser = async (req:Request,res:Response)=> {
     return res
     .status(200)
     .json(new ApiResponce(200,chartData,"Fetch User's Chart data"));
-}
+})
+
+const emailForResetPassword = asyncHandler(async (req:Request, res:Response) => {
+    const {email} = req.body;
+
+    userService.validateField([email]);
+    
+    await userService.findUserwithEmailOrUsercode(email);
+
+    const resetUrl = ""
+
+    await forgotPasswordEmail(email,resetUrl);
+
+    return res
+    .status(200)
+    .json(new ApiResponce(200,"Email send successfully"));
+
+}) 
+
+const resetPassword = asyncHandler(async (req:Request, res:Response) => {
+
+    const email = req.params?.email as string;
+
+    const {newPassword, confirmedPassword} = req.body;
+
+    userService.validateField([newPassword, confirmedPassword]);
+    
+    userService.matchPassword(newPassword, confirmedPassword);
+
+    await userService.setPassword(confirmedPassword, email);
+
+    return res
+    .status(200)
+    .json(new ApiResponce(200,"Password reset Successdfully!"));
+})
 
 export {
     registerUser,
@@ -246,5 +280,7 @@ export {
     fetchDirectReferral,
     fetchReferralTree,
     dashBoardApiofLoggedinUser,
-    chartApiofLoggedInUser
+    chartApiofLoggedInUser,
+    emailForResetPassword,
+    resetPassword
 }

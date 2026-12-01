@@ -5,7 +5,11 @@ export const generateInvestmentCode = async ():Promise<string> => {
 
     if(!latestInvestment) return "0001"
 
-    const code:string = "000"+String(Number(latestInvestment.investmentCode)+1);
+    let lastCode = Number(latestInvestment.investmentCode);
+
+    let newCode = ++lastCode;
+
+    const code:string = String(newCode).padStart(4, "0")
 
     return code;
 } 
