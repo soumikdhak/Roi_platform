@@ -91,7 +91,7 @@ npm run dev
 Once running, open the interactive API docs at:
 
 ```
-http://localhost:8000/api_docs
+http://localhost:8000/api-docs
 ```
  ***get all endpoints***
 
