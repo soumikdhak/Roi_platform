@@ -1,12 +1,16 @@
 
 import { Resend } from "resend";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-
 async function forgotPasswordEmail(
   email: string,
   resetUrl: string
 ) {
+  const apiKey = process.env.RESEND_API_KEY;
+  if (!apiKey) {
+    throw new Error("RESEND_API_KEY is not configured");
+  }
+
+  const resend = new Resend(apiKey);
   const { data, error } = await resend.emails.send({
     from: 'Acme <onboarding@resend.dev>',
     to: [email],
@@ -22,7 +26,7 @@ async function forgotPasswordEmail(
           Click the button below to reset your password.
         </p>
         <a
-          href=#
+          href="${resetUrl || '#'}"
           style="
             display: inline-block;
             padding: 12px 20px;

@@ -14,7 +14,7 @@ const referrellevelIncome = asyncHandler(async (req:Request, res:Response) => {
     );
 });
 
-const fetchRliHistoryOfLoggedInUser = async (req:Request, res:Response) => {
+const fetchRliHistoryOfLoggedInUser = asyncHandler(async (req:Request, res:Response) => {
     const toUser = req.user?.userCode;
     //console.log(toUser);
     
@@ -30,9 +30,9 @@ const fetchRliHistoryOfLoggedInUser = async (req:Request, res:Response) => {
         toUser,
     };
 
-    if(date) query.date = String(date);
+    if(typeof date === "string" && date.trim()!=="") query.date = date.trim();
 
-    if(roiCode) query.roiCode = String(roiCode);
+    if(typeof roiCode === "string" && roiCode.trim()!=="") query.roiCode = roiCode.trim();
 
     const skip = (Number(page)-1) * Number(limit);
 
@@ -44,7 +44,7 @@ const fetchRliHistoryOfLoggedInUser = async (req:Request, res:Response) => {
         new ApiResponce(200, {referralIncomes:rli.RLI, pagination:{page:Number(page),limit:Number(limit),count:rli.RLI.length,Total:rli?.count,totalPages:totalPages}}, "Filtered Rois")
     );
 
-}
+});
 
 export {
     referrellevelIncome,

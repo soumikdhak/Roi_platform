@@ -239,7 +239,12 @@ const rliData = async (toUser:string,date:string) => {
 }
 
 const setPassword = async (email:string, password:string) => {
-  const user = await User.findOneAndUpdate({email}, {$set:{password}}, {new:true});
+  const user = await User.findOne({email: email.trim().toLowerCase()});
+
+  if (!user) return null;
+
+  user.password = password;
+  await user.save();
 
   return user;
 }

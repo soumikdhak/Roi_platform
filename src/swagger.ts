@@ -9,9 +9,9 @@ const doc = {
     title: 'ROI API',
     description: 'Investment and referral based platform using the MERN Stack'
   },
-  host: `localhost:${process.env.PORT || 8000}`,
+  host: process.env.SWAGGER_HOST || `localhost:${process.env.PORT || 8000}`,
   basePath: '/',
-  schemes: ['http', 'https'],
+  schemes: ['https', 'http'],
 };
 
 const outputFile = './src/swagger-output.json';

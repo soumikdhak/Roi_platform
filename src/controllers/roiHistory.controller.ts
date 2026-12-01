@@ -19,7 +19,7 @@ const fetchRoiHistoryofLoggedInUser = asyncHandler(async(req:Request,res:Respons
 
     if(!userCode) throw new ApiError(401,"Unauthorized request");
 
-    const {sort, page=1, limit=10, date, investmentCode} = req.query;
+    const {sort, page=1, limit=10, date, investmentCode, roiCode} = req.query;
 
     let sortOptions:ISortOptions = {
         createdAt:sort === 'oldest' ? 1 : -1,
@@ -29,9 +29,11 @@ const fetchRoiHistoryofLoggedInUser = asyncHandler(async(req:Request,res:Respons
         userCode,
     };
 
-    if(typeof date === "string" && date.trim()!=="") query.date = String(date);
+    if(typeof date === "string" && date.trim()!=="") query.date = date.trim();
 
-    if(typeof investmentCode === "string" && investmentCode.trim()!=="") query.investmentCode = String(investmentCode);
+    if(typeof investmentCode === "string" && investmentCode.trim()!=="") query.investmentCode = investmentCode.trim();
+
+    if(typeof roiCode === "string" && roiCode.trim()!=="") query.roiCode = roiCode.trim();
 
     const skip = (Number(page)-1) * Number(limit);
 

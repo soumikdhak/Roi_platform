@@ -1,7 +1,7 @@
 import userService from "../services/user.service.js";
 import { ApiError } from "../utils/ApiError.js";
 import { asyncHandler } from "../utils/AsyncHandler.js";
-import type { Request, Response } from "express";
+import type { CookieOptions, Request, Response } from "express";
 import { generateUserCode } from "../utils/genarateUserCode.js";
 import { generatereferralCode } from "../utils/genarateReferralCode.js";
 import { status } from "../constants/accountStatus.js";
@@ -19,6 +19,12 @@ if (!REFRESH_TOKEN_SECRET ) {
 }
 
 const refreshTokenSecret: string = REFRESH_TOKEN_SECRET;
+
+const cookieOptions: CookieOptions = {
+    httpOnly: true,
+    secure: true,
+    sameSite: "none",
+};
 
 const registerUser = asyncHandler(async(req:Request,res:Response) => {
     const { fullName, email, mobileNumber, password} = req.body;
@@ -61,16 +67,11 @@ const registerUser = asyncHandler(async(req:Request,res:Response) => {
     await newUser.save();
 
     const createdUser = await userService.userWithoutPasswordandToken(newUser.userCode);    
-
-    const options = {
-        httpOnly: true,
-        secure: true
-    }
     
     return res
     .status(201)
-    .cookie("accessToken", accessToken, options)
-    .cookie("refreshToken", refreshToken, options)
+    .cookie("accessToken", accessToken, cookieOptions)
+    .cookie("refreshToken", refreshToken, cookieOptions)
     .json(
         new ApiResponce(201, createdUser, "User registered Successfully")
     )
@@ -103,16 +104,11 @@ const loginUser =  asyncHandler(async (req:Request,res:Response) => {
     await user.save();
 
     const loggedInUser = await userService.userWithoutPasswordandToken(user.userCode);
-
-    const options = {
-        httpOnly: true,
-        secure: true
-    }
     
     return res
     .status(200)
-    .cookie("accessToken", accessToken, options)
-    .cookie("refreshToken", refreshToken, options)
+    .cookie("accessToken", accessToken, cookieOptions)
+    .cookie("refreshToken", refreshToken, cookieOptions)
     .json(
         new ApiResponce(200, loggedInUser, "User Logged in Successfully")
     )
@@ -127,15 +123,10 @@ const logout =  asyncHandler(async(req:Request,res:Response) => {
 
     await userService.unsetRefreshToken(userCode);
 
-    const options = {
-        httpOnly: true,
-        secure: true
-    }
-
     return res
     .status(200)
-    .clearCookie("accessToken",options)
-    .clearCookie("refreshToken",options)
+    .clearCookie("accessToken", cookieOptions)
+    .clearCookie("refreshToken", cookieOptions)
     .json(new ApiResponce(200,{},"User Logout SuccessFully!"))
 });
 
@@ -163,15 +154,10 @@ const refreshAccessToken =  asyncHandler(async(req:Request,res:Response) => {
     user.refreshToken = newRefreshToken;
     await user.save();
 
-    const options = {
-        httpOnly: true,
-        secure: true
-    }
-
     return res
     .status(200)
-    .cookie("accessToken", accessToken, options)
-    .cookie("refreshToken", newRefreshToken, options)
+    .cookie("accessToken", accessToken, cookieOptions)
+    .cookie("refreshToken", newRefreshToken, cookieOptions)
     .json(
         new ApiResponce(
             200, 
@@ -245,7 +231,13 @@ const emailForResetPassword = asyncHandler(async (req:Request, res:Response) => 
     
     await userService.findUserwithEmailOrUsercode(email);
 
-    const resetUrl = ""
+    const frontendOrigin = (process.env.CORS_ORIGIN ?? "")
+        .split(",")[0]
+        ?.trim()
+        .replace(/\/+$/, "");
+    const resetUrl = frontendOrigin && frontendOrigin !== "*"
+        ? `${frontendOrigin}/reset-password/${encodeURIComponent(email)}`
+        : "";
 
     await forgotPasswordEmail(email,resetUrl);
 
@@ -265,7 +257,7 @@ const resetPassword = asyncHandler(async (req:Request, res:Response) => {
     
     userService.matchPassword(newPassword, confirmedPassword);
 
-    await userService.setPassword(confirmedPassword, email);
+    await userService.setPassword(email, confirmedPassword);
 
     return res
     .status(200)

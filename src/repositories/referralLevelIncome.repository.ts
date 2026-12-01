@@ -8,7 +8,7 @@ import type { ISortOptions } from "../interfaces/ISortOptions.interface.js";
 import { count } from "node:console";
 
 const findDailyReferralIncomeExists = async(roiCode:string, today:string) => {
-    const dailyROI =await ReferralIncome.findOne({roiCode:roiCode,today});
+    const dailyROI =await ReferralIncome.findOne({roiCode:roiCode, date: today});
 
     return dailyROI;
 };

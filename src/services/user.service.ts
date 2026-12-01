@@ -135,13 +135,13 @@ const chartDataofLoggedInUser = async (userCode: string) => {
 };
 
 const matchPassword = (newPassword:string, confirmedPassword:string) => {
-    if(newPassword === confirmedPassword) throw new ApiError(400,"Password not Matched");
+    if(newPassword !== confirmedPassword) throw new ApiError(400,"Password not Matched");
 }
 
 const setPassword = async(email:string, password:string ) => {
     const user =await userRepository.setPassword(email,password);
 
-    if(!user) throw new ApiError(500,"Internal server error");
+    if(!user) throw new ApiError(404,"User not found!");
 
 }
 

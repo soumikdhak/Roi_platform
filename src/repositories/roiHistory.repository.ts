@@ -9,7 +9,7 @@ import type { ISortOptions } from "../interfaces/ISortOptions.interface.js";
 import type { IQuery } from "../interfaces/query.interface.js";
 
 const findDailyRoiExists = async(investmentCode:string, today:string) => {
-    const dailyROI =await ROIHistory.findOne({investmentCode:investmentCode,today});
+    const dailyROI =await ROIHistory.findOne({investmentCode:investmentCode, date: today});
 
     return dailyROI;
 };
